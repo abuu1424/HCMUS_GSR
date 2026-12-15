@@ -2,6 +2,8 @@
 
 Game mô phỏng đời sống sinh viên năm nhất trong khuôn viên 3D pixel tại 227 Nguyễn Văn Cừ. Khám phá trường, gặp gỡ bạn bè và trải nghiệm hai tuyến truyện cùng An và Minh.
 
+Bản 0.1.1 chia nhỏ quá trình dựng trường và chuẩn bị đồ họa để giảm tải CPU khi mở game. Màn hình tải hiển thị từng bước. Bạn có thể dùng lại bản lưu cũ.
+
 ## Chơi trên Windows x64
 
 1. Mở [Releases](https://github.com/abuu1424/HCMUS_GSR/releases) và tải **HCMUS-Windows-x64.zip** trong mục Assets.

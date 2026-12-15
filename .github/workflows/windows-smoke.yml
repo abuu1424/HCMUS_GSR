@@ -15,19 +15,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         shell: pwsh
         run: |
-          gh release download v0.1.0 --repo "$env:GITHUB_REPOSITORY" -p HCMUS-Windows-x64.zip
+          gh release download v0.1.1 --repo "$env:GITHUB_REPOSITORY" -p HCMUS-Windows-x64.zip
           if ($LASTEXITCODE) { throw "Download failed" }
           $file = "HCMUS-Windows-x64.zip"
-          if ((Get-FileHash $file).Hash -ne "859e9686833dc500ab42b1aea8a1f870d9711840babf2f65a1a94755dd53ab95") { throw "Checksum mismatch" }
+          if ((Get-FileHash $file).Hash -ne "7596ba5180c4ba5af56d3695e38aea5c3a79988e6fba07746c33d2e4284adb62") { throw "Checksum mismatch" }
           Expand-Archive $file -DestinationPath game
       - name: Start the game on Windows
         shell: pwsh
         run: |
           Set-Location game/HCMUS
           $log = "$env:RUNNER_TEMP/game.log"
-          $app = Start-Process .\HCMUS.exe -ArgumentList "--headless --max-fps 30 --log-file `"$log`" --quit-after 120" -PassThru
+          $app = Start-Process .\HCMUS.exe -ArgumentList "--headless --max-fps 30 --log-file `"$log`" --quit-after 240" -PassThru
           if (-not $app.WaitForExit(120000)) { $app.Kill(); throw "Startup timeout" }
           Get-Content $log -ErrorAction Stop
           if ($app.ExitCode -ne 0 -or (Select-String -Path $log -Pattern 'SCRIPT ERROR|Failed to load|Parse Error|Cannot open|Invalid call')) { throw "Game could not start" }
-          if (-not (Select-String -Path $log -Pattern 'Godot Engine')) { throw "Missing log" }
+          if (-not (Select-String -Path $log -Pattern 'Campus ready')) { throw "Menu not reached" }
 
