@@ -1,0 +1,33 @@
+name: Windows release smoke test
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - name: Fetch and verify the Windows package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          gh release download v0.1.0 --repo "$env:GITHUB_REPOSITORY" -p HCMUS-Windows-x64.zip
+          if ($LASTEXITCODE) { throw "Download failed" }
+          $file = "HCMUS-Windows-x64.zip"
+          if ((Get-FileHash $file).Hash -ne "859e9686833dc500ab42b1aea8a1f870d9711840babf2f65a1a94755dd53ab95") { throw "Checksum mismatch" }
+          Expand-Archive $file -DestinationPath game
+      - name: Start the game on Windows
+        shell: pwsh
+        run: |
+          Set-Location game/HCMUS
+          $log = "$env:RUNNER_TEMP/game.log"
+          $app = Start-Process .\HCMUS.exe -ArgumentList "--headless --max-fps 30 --log-file `"$log`" --quit-after 120" -PassThru
+          if (-not $app.WaitForExit(120000)) { $app.Kill(); throw "Startup timeout" }
+          Get-Content $log -ErrorAction Stop
+          if ($app.ExitCode -ne 0 -or (Select-String -Path $log -Pattern 'SCRIPT ERROR|Failed to load|Parse Error|Cannot open|Invalid call')) { throw "Game could not start" }
+          if (-not (Select-String -Path $log -Pattern 'Godot Engine')) { throw "Missing log" }
+
